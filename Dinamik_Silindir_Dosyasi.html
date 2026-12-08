@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinamik Silindir Dosyası</title>
+<meta name="claude:search" content="Ortaokul matematiği için sürgülü, dinamik bir silindir çalışma sayfası. Öğrenci yarıçap ve yüksekliği sürgüyle değiştirip hacmi πr²h ile karşılaştırır, katlarını tabloya kaydeder, silindir ve prizma sütunlarından model kurar, Cavalieri ilkesini para yığınıyla dener ve kendi problemini yazar. GeoGebra benzeri etkileşimli etkinlik dosyası.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: öğrenciye seslenen, sakin ve cesaretlendirici bir etkinlik dosyası
+   IDEA: ders kitabındaki mavi "Dijital İçerik" kutusunun açılmış hâli
+   PICTURE: sürgüyle büyüyüp küçülen silindir
+   COLOUR and TYPE: kitap mavisi çerçeveler; silindirde mavi gövde, turuncu taban, yeşil yükseklik; Nunito
+   LAYOUT: dört numaralı bölüm, her biri tek kart; dar ekranda tek sütun */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#111827);--ink:light-dark(#1e293b,#e8edf5);--soft:light-dark(#5b6b82,#9aa6b8);--card:light-dark(#fff,#1a2234);--line:light-dark(#d9e2ef,#2c3750);--box:light-dark(#3f5f93,#86a8e0);--amber:light-dark(#d97706,#fbbf4a);--green:light-dark(#15803d,#4ade80);--red:light-dark(#dc2626,#f87171);--ok:light-dark(#ecfdf3,#12301f);--no:light-dark(#fff1f0,#3a1a1a);--field:light-dark(#f8fafc,#0f1626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px)}
+.card{background:var(--card);border:2px solid var(--box);border-radius:16px;padding:clamp(16px,3vw,26px);margin-top:20px}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px;color:var(--box)}
+.task{color:var(--soft);margin:0 0 14px;font-size:15.5px}
+input[type=number],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{width:100%;min-height:90px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--box);outline-offset:2px}
+.btn{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--box);background:var(--box);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--box)}
+.t{color:var(--amber);font-weight:800}.h{color:var(--green);font-weight:800}
+.fb{font-size:15px;font-weight:700;border-radius:8px;padding:6px 10px;display:inline-block}
+.fb.ok{background:var(--ok);color:var(--green)}.fb.no{background:var(--no);color:var(--red)}
+.fb:empty{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.tag{display:inline-block;background:var(--box);color:#fff;font-weight:800;font-size:14px;padding:4px 14px;border-radius:999px;margin-bottom:8px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--soft);margin:0;max-width:62ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.toc a{color:var(--box);font-weight:800;font-size:15px;text-decoration:none;border:2px solid var(--line);border-radius:99px;padding:5px 12px}
+</style>
+<span class="tag">Dijital içerik</span>
+<h1>Silindirin hacmini dinamik olarak inceleyelim</h1>
+<p class="lead">Sürgüleri kullan, hesapla, tabloya kaydet. Yazdıkların bu cihazda saklanır; sayfayı kapatıp açtığında yerinde olur.</p>
+<nav class="toc"><a href="#dinamik">1. Dinamik silindir</a><a href="#modelleyelim">2. Modelleyelim</a><a href="#arastiralim">3. Araştıralım</a><a href="#problem">4. Problem kuralım</a></nav>
+
+<!-- 1 -->
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.fig svg{width:100%;height:auto;display:block}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;font-weight:800}
+.sl input[type=range]{width:100%;height:32px;accent-color:var(--box)}
+.read{display:grid;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.read b{font-size:20px;white-space:nowrap}
+.mine{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.mine input{width:130px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:15.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;white-space:nowrap}
+th{color:var(--soft);font-weight:800}
+th:first-child,td:first-child{text-align:left}
+td input{width:70px}
+.row-btn{font:inherit;font-size:14px;font-weight:800;min-height:36px;padding:4px 10px;border-radius:8px;border:2px solid var(--box);background:transparent;color:var(--box);cursor:pointer}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.fig{max-width:360px;margin:0 auto}}
+</style>
+<section class="card" id="dinamik">
+  <h2>1. Sürgülü silindir</h2>
+  <p class="task">Yarıçapı ve yüksekliği sürgüyle değiştir. Yazılımın ölçtüğü hacmi kendi πr²h hesabınla karşılaştır. Sonra r'yi ve h'yi ayrı ayrı 2, 3, 4 katına çıkarıp tabloyu doldur.</p>
+  <div class="lab">
+    <div class="fig"><svg id="cyl" viewBox="0 0 360 390" role="img" aria-label="Sürgüyle değişen silindir"></svg></div>
+    <div>
+      <div class="sl"><label for="r"><span>Yarıçap <span class="t">r</span></span><span id="rv"></span></label><input type="range" id="r" min="0.5" max="4" step="0.5" value="2"></div>
+      <div class="sl"><label for="h"><span>Yükseklik <span class="h">h</span></span><span id="hv"></span></label><input type="range" id="h" min="0.5" max="12" step="0.5" value="5"></div>
+      <div class="read">
+        <div>Taban alanı (yazılım): <b id="area"></b></div>
+        <div>Ölçülen hacim (yazılım): <b id="vol"></b></div>
+      </div>
+      <div class="mine"><label for="myv"><b>Senin hesabın: π · r² · h =</b></label><input type="number" id="myv" step="any" placeholder="π = 3,14"><button class="btn" id="chk">Karşılaştır</button></div>
+      <p style="margin:8px 0 0"><span class="fb" id="cmp"></span></p>
+    </div>
+  </div>
+  <div class="mine" style="margin-top:20px"><button class="btn ghost" id="setbase">Şu anki değerleri başlangıç yap</button><span class="task" style="margin:0" id="basenote">Başlangıç için r en fazla 1 ve h en fazla 3 olsun.</span></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Durum</th><th>r</th><th>h</th><th>Ölçülen hacim</th><th>Hacim kaç katı oldu?</th><th></th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <p style="margin:16px 0 6px"><b>Ne fark ettin?</b> r'yi k katına çıkarınca hacim neden h'yi k katına çıkarmaktan farklı değişiyor?</p>
+  <textarea id="n_fark" placeholder="Gözlemini buraya yaz…"></textarea>
+</section>
+
+<!-- 2 -->
+<style>
+.cols{display:grid;gap:10px;margin-top:10px}
+.col{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.col input{width:78px}
+.col .nm{font-weight:800;min-width:2.2em}
+.col .x{margin-left:auto;font:inherit;font-weight:800;border:0;background:transparent;color:var(--red);cursor:pointer;min-height:40px;padding:0 8px}
+#model{width:100%;height:auto;display:block;margin-top:12px;background:var(--field);border-radius:12px}
+</style>
+<section class="card" id="modelleyelim">
+  <h2>2. Modelleyelim</h2>
+  <p class="task">Silindir ve prizma biçimli sütunlardan bir yapı tasarla. Her sütunun ölçülerini gir, yüzey alanını ve hacmini kendin hesapla, sonra kontrol et. (π = 3,14; ölçüler cm)</p>
+  <div class="mine"><button class="btn" id="addc">+ Silindir sütun</button><button class="btn" id="addp">+ Prizma sütun</button></div>
+  <svg id="model" viewBox="0 0 900 300" role="img" aria-label="Sütunlardan oluşan yapı modeli"></svg>
+  <div class="cols" id="cols"></div>
+</section>
+
+<!-- 3 -->
+<style>
+.cav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+#coins{width:100%;height:auto;display:block}
+.q{margin:12px 0 4px;font-weight:700}
+@media(max-width:760px){.cav{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="card" id="arastiralim">
+  <h2>3. Araştıralım: Cavalieri ilkesi</h2>
+  <p class="task">Para yığınını sürgüyle eğ. Yığının biçimi değişiyor; peki hacmi? Araştırmanı ve sunum notlarını aşağıya yaz.</p>
+  <div class="cav">
+    <div><svg id="coins" viewBox="0 0 320 300" role="img" aria-label="Eğilebilen madeni para yığını"></svg>
+      <div class="sl"><label for="sh"><span>Yığını eğ</span><span id="shv"></span></label><input type="range" id="sh" min="0" max="12" step="1" value="0"></div>
+      <div class="read"><div>Para sayısı: <b>12</b> · her biri r = 1,2 cm, kalınlık 0,2 cm</div><div>Yığının hacmi: <b id="cv"></b></div></div>
+    </div>
+    <div>
+      <p class="q">a) Yığın eğilince her bir paranın alanı ve kalınlığı değişti mi?</p>
+      <textarea id="n_c1"></textarea>
+      <p class="q">b) Cavalieri ilkesini kendi cümlelerinle açıkla.</p>
+      <textarea id="n_c2"></textarea>
+      <p class="q">c) Eğik bir silindirin hacmi nasıl bulunur? Sunumunda kullanacağın kaynaklar:</p>
+      <textarea id="n_c3"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<style>
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+details{margin-top:12px;color:var(--soft);font-size:15.5px}
+summary{cursor:pointer;font-weight:800;color:var(--box);min-height:32px}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="card" id="problem">
+  <h2>4. Problem kuralım</h2>
+  <p class="task">Silindirin hacmiyle ilgili günlük hayattan bir problem yaz ve çözümünü hazırla. "Kopyala" ile EBA'daki dijital sınıfına yapıştırıp arkadaşlarınla paylaş.</p>
+  <div class="pgrid">
+    <div><label for="p_q"><b>Problemim</b></label><textarea id="p_q" style="min-height:140px" placeholder="Örnek bir durum: su deposu, bardak, konserve kutusu…"></textarea></div>
+    <div><label for="p_a"><b>Çözümüm</b></label><textarea id="p_a" style="min-height:140px" placeholder="Adım adım çözüm ve cevap"></textarea></div>
+  </div>
+  <div class="mine"><button class="btn" id="copy">Kopyala</button><span class="fb" id="copyfb"></span></div>
+  <details><summary>Problem yazarken kontrol listesi</summary>
+    <p>Ölçüler (r ya da çap, h) ve birimleri verildi mi? · Soru tek ve açık mı? · Çözümde taban alanı × yükseklik adımı görünüyor mu? · Gerekirse cm³ → mL ya da m³ → L dönüşümü yapıldı mı?</p></details>
+  <p style="margin:18px 0 6px"><b>Arkadaşımın problemini değerlendirmem</b></p>
+  <textarea id="p_eval" placeholder="Kimin problemi? Çözümüm ve yorumum…"></textarea>
+</section>
+
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PI=Math.PI;
+const fmt=(x,d=2)=>x.toLocaleString("tr-TR",{maximumFractionDigits:d,minimumFractionDigits:0});
+const store={get(k,d){try{const v=localStorage.getItem("silDin."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("silDin."+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>parseFloat(String(v).replace(",","."));
+
+function cylPath(cx,by,rp,hp){const ry=rp*0.3;return {ry,body:`M${cx-rp} ${by-hp} V${by} A${rp} ${ry} 0 0 0 ${cx+rp} ${by} V${by-hp} Z`}}
+const GRAD=`<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2f6fe0"/><stop offset=".45" stop-color="#8fbaff"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>`;
+
+/* 1. dinamik silindir */
+const R=$("r"),Hs=$("h");
+function draw(){
+  const r=+R.value,h=+Hs.value,cx=205,by=355,rp=r*34,hp=h*24;
+  const c=cylPath(cx,by,rp,hp);
+  $("cyl").innerHTML=GRAD+`<style>.lb{font:800 16px Nunito,sans-serif}</style>
+  <ellipse cx="${cx}" cy="${by}" rx="${rp}" ry="${c.ry}" fill="none" stroke="#94a3b8" stroke-dasharray="5 5"/>
+  <path d="${c.body}" fill="url(#g)" stroke="#172554" stroke-width="2"/>
+  <ellipse cx="${cx}" cy="${by-hp}" rx="${rp}" ry="${c.ry}" fill="#fcc45c" stroke="#d97706" stroke-width="2"/>
+  <circle cx="${cx}" cy="${by-hp}" r="3.5" fill="#172554"/><line x1="${cx}" y1="${by-hp}" x2="${cx+rp}" y2="${by-hp}" stroke="#172554" stroke-width="2.5"/>
+  <text x="${cx+rp/2}" y="${by-hp-c.ry-6}" class="lb" fill="#b45309" text-anchor="middle">r = ${fmt(r)}</text>
+  <line x1="${cx-rp-18}" y1="${by}" x2="${cx-rp-18}" y2="${by-hp}" stroke="#15803d" stroke-width="2.5"/>
+  <text x="${cx-rp-24}" y="${by-hp/2+5}" class="lb" fill="#15803d" text-anchor="end">h = ${fmt(h)}</text>`;
+  $("rv").textContent=fmt(r)+" cm";$("hv").textContent=fmt(h)+" cm";
+  $("area").textContent=fmt(PI*r*r)+" cm²";$("vol").textContent=fmt(PI*r*r*h)+" cm³";
+  $("cmp").textContent="";$("cmp").className="fb";
+}
+R.addEventListener("input",draw);Hs.addEventListener("input",draw);
+$("chk").addEventListener("click",()=>{
+  const r=+R.value,h=+Hs.value,m=num($("myv").value),real=PI*r*r*h;
+  if(isNaN(m)){$("cmp").className="fb no";$("cmp").textContent="Önce hesabını yaz.";return}
+  const e3=3.14*r*r*h,e30=3*r*r*h,ok=Math.abs(m-e3)<=Math.max(0.05,e3*0.005)||Math.abs(m-e30)<=0.05;
+  $("cmp").className="fb "+(ok?"ok":"no");
+  $("cmp").textContent=ok?`Doğru! Fark yalnızca π'nin yuvarlanmasından: ${fmt(Math.abs(real-m))} cm³.`:`Tekrar dene: önce taban alanını (π · ${fmt(r)}²) bul, sonra ${fmt(h)} ile çarp.`;
+});
+
+const ROWS=[["Başlangıç","b",1],["r'nin 2 katı","r",2],["r'nin 3 katı","r",3],["r'nin 4 katı","r",4],["h'nin 2 katı","h",2],["h'nin 3 katı","h",3],["h'nin 4 katı","h",4]];
+let base=store.get("base",null),rec=store.get("rec",{}),ans=store.get("ans",{});
+function table(){
+  $("tb").innerHTML=ROWS.map(([nm,v,k],i)=>{
+    if(!base)return `<tr><td>${nm}</td><td colspan="5" style="text-align:left;color:var(--soft)">${i?"":"Önce başlangıç değerlerini kaydet."}</td></tr>`;
+    const r=base.r*(v=="r"?k:1),h=base.h*(v=="h"?k:1),V=rec[i];
+    return `<tr><td>${nm}</td><td>${fmt(r)}</td><td>${fmt(h)}</td><td>${V?fmt(V)+" cm³":"—"}</td>
+    <td>${i?`<input type="number" step="any" data-i="${i}" value="${esc(ans[i]??"")}" aria-label="${nm} için kat"> <span class="fb" id="f${i}"></span>`:"1 (başlangıç)"}</td>
+    <td><button class="row-btn" data-set="${i}">${V?"Tekrar ölç":"Ayarla ve ölç"}</button></td></tr>`}).join("");
+  for(const inp of $("tb").querySelectorAll("input"))check(+inp.dataset.i,inp.value);
+}
+function check(i,val){
+  const f=$("f"+i);if(!f)return;const [,v,k]=ROWS[i];const want=v=="r"?k*k:k;const m=num(val);
+  if(val===""||isNaN(m)||!rec[i]){f.className="fb";f.textContent="";return}
+  const ok=Math.abs(m-want)<0.01;f.className="fb "+(ok?"ok":"no");
+  f.textContent=ok?"✓":(v=="r"?"Ölçülen hacimleri böl; r²'ye dikkat":"Hacimleri karşılaştır");
+}
+$("tb").addEventListener("click",e=>{
+  const b=e.target.closest("[data-set]");if(!b||!base)return;const i=+b.dataset.set;const [,v,k]=ROWS[i];
+  R.value=base.r*(v=="r"?k:1);Hs.value=base.h*(v=="h"?k:1);draw();
+  rec[i]=PI*R.value*R.value*Hs.value;store.set("rec",rec);table();
+});
+$("tb").addEventListener("input",e=>{const i=e.target.dataset.i;if(i==null)return;ans[i]=e.target.value;store.set("ans",ans);check(+i,e.target.value)});
+$("setbase").addEventListener("click",()=>{
+  const r=+R.value,h=+Hs.value;
+  if(r>1||h>3){$("basenote").textContent="4 katı sürgüye sığsın diye r en fazla 1 ve h en fazla 3 olmalı.";$("basenote").style.color="var(--red)";return}
+  base={r,h};rec={0:PI*r*r*h};ans={};store.set("base",base);store.set("rec",rec);store.set("ans",ans);
+  $("basenote").style.color="";$("basenote").textContent=`Başlangıç: r = ${fmt(r)} cm, h = ${fmt(h)} cm. Her satırda "Ayarla ve ölç"e bas.`;table();
+});
+if(base)$("basenote").textContent=`Başlangıç: r = ${fmt(base.r)} cm, h = ${fmt(base.h)} cm.`;
+
+/* 2. modelleyelim */
+let cols=store.get("cols",[{t:"c",a:1,h:6},{t:"p",a:2,b:2,h:4},{t:"c",a:1.5,h:3}]);
+const vol=c=>c.t=="c"?3.14*c.a*c.a*c.h:c.a*c.b*c.h;
+const sur=c=>c.t=="c"?2*3.14*c.a*c.a+2*3.14*c.a*c.h:2*(c.a*c.b+c.a*c.h+c.b*c.h);
+function model(){
+  const W=900,by=270,u=Math.min(26,220/Math.max(1,...cols.map(c=>c.h||1)));
+  let x=30,out=GRAD+`<line x1="10" y1="${by+8}" x2="890" y2="${by+8}" stroke="#94a3b8" stroke-width="3"/>`;
+  cols.forEach((c,i)=>{
+    const hp=(c.h||0)*u;
+    if(c.t=="c"){const rp=(c.a||0)*u,cx=x+rp,p=cylPath(cx,by,rp,hp);
+      out+=`<path d="${p.body}" fill="url(#g)" stroke="#172554" stroke-width="2"/><ellipse cx="${cx}" cy="${by-hp}" rx="${rp}" ry="${p.ry}" fill="#fcc45c" stroke="#d97706" stroke-width="2"/>`;
+      out+=`<text x="${cx}" y="${by+30}" font-size="18" font-weight="800" text-anchor="middle" fill="currentColor">${i+1}</text>`;x+=2*rp+30;}
+    else{const w=(c.a||0)*u,d=(c.b||0)*u*0.45,dx=d,dy=-d*0.7;
+      out+=`<path d="M${x} ${by} h${w} v${-hp} h${-w}Z" fill="#3b82f6" stroke="#172554" stroke-width="2"/><path d="M${x+w} ${by} l${dx} ${dy} v${-hp} l${-dx} ${-dy}Z" fill="#1d4ed8" stroke="#172554" stroke-width="2"/><path d="M${x} ${by-hp} l${dx} ${dy} h${w} l${-dx} ${-dy}Z" fill="#fcc45c" stroke="#d97706" stroke-width="2"/>`;
+      out+=`<text x="${x+w/2}" y="${by+30}" font-size="18" font-weight="800" text-anchor="middle" fill="currentColor">${i+1}</text>`;x+=w+dx+30;}
+  });
+  $("model").setAttribute("viewBox",`0 0 ${Math.max(W,x)} 310`);$("model").innerHTML=out;
+}
+function colList(){
+  $("cols").innerHTML=cols.map((c,i)=>`<div class="col" data-i="${i}"><span class="nm">${i+1}.</span>
+   <b>${c.t=="c"?"Silindir":"Prizma"}</b>
+   ${c.t=="c"?`<label>r <input type="number" min="0.5" step="0.5" data-k="a" value="${c.a}"></label>`:`<label>a <input type="number" min="0.5" step="0.5" data-k="a" value="${c.a}"></label><label>b <input type="number" min="0.5" step="0.5" data-k="b" value="${c.b}"></label>`}
+   <label>h <input type="number" min="0.5" step="0.5" data-k="h" value="${c.h}"></label>
+   <label>Yüzey alanı <input type="number" step="any" data-k="ms" value="${esc(c.ms??"")}"></label>
+   <label>Hacim <input type="number" step="any" data-k="mv" value="${esc(c.mv??"")}"></label>
+   <button class="btn ghost" data-chk>Kontrol</button><span class="fb" data-fb></span>
+   <button class="x" data-del aria-label="Sütunu sil">✕</button></div>`).join("");
+}
+$("cols").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest(".col").dataset.i;
+  cols[i][k]=k=="ms"||k=="mv"?e.target.value:Math.max(0,num(e.target.value)||0);store.set("cols",cols);if(k!="ms"&&k!="mv")model()});
+$("cols").addEventListener("click",e=>{const row=e.target.closest(".col");if(!row)return;const i=+row.dataset.i,c=cols[i];
+  if(e.target.closest("[data-del]")){cols.splice(i,1);store.set("cols",cols);colList();model();return}
+  if(e.target.closest("[data-chk]")){const f=row.querySelector("[data-fb]");const ms=num(c.ms),mv=num(c.mv);
+    const close=(m,x)=>!isNaN(m)&&Math.abs(m-x)<=Math.max(0.05,x*0.005);
+    const a=close(ms,sur(c)),b=close(mv,vol(c));f.className="fb "+(a&&b?"ok":"no");
+    f.textContent=a&&b?"✓ İkisi de doğru":`${a?"Alan ✓":"Alanı tekrar hesapla"} · ${b?"Hacim ✓":"Hacmi tekrar hesapla"}`;}
+});
+$("addc").addEventListener("click",()=>{cols.push({t:"c",a:1,h:4});store.set("cols",cols);colList();model()});
+$("addp").addEventListener("click",()=>{cols.push({t:"p",a:2,b:1,h:4});store.set("cols",cols);colList();model()});
+
+/* 3. Cavalieri */
+function coins(){
+  const s=+$("sh").value,n=12,cx=110,by=270,rp=58,ry=17,th=14;let out="";
+  for(let k=0;k<n;k++){const x=cx+s*k,y=by-k*th;
+    out+=`<path d="M${x-rp} ${y-th} V${y} A${rp} ${ry} 0 0 0 ${x+rp} ${y} V${y-th}Z" fill="#b8860b" stroke="#6b4f0a" stroke-width="1.5"/><ellipse cx="${x}" cy="${y-th}" rx="${rp}" ry="${ry}" fill="#f2c94c" stroke="#8a6a12" stroke-width="1.5"/>`}
+  $("coins").innerHTML=out;$("shv").textContent=s?`${s} birim`:"dik";
+  $("cv").textContent=fmt(12*3.14*1.2*1.2*0.2)+" cm³ — "+(s?"eğik yığında da aynı!":"dik yığın");
+}
+$("sh").addEventListener("input",coins);
+
+/* 4. problem */
+$("copy").addEventListener("click",async()=>{
+  const t=`PROBLEM:\n${$("p_q").value}\n\nÇÖZÜM:\n${$("p_a").value}`;
+  try{await navigator.clipboard.writeText(t);$("copyfb").className="fb ok";$("copyfb").textContent="Kopyalandı, EBA'ya yapıştırabilirsin."}
+  catch(e){$("copyfb").className="fb no";$("copyfb").textContent="Kopyalanamadı; metni seçip elle kopyala."}
+});
+
+/* notları sakla */
+for(const id of ["n_fark","n_c1","n_c2","n_c3","p_q","p_a","p_eval","myv"]){const el=$(id);el.value=store.get("t."+id,"");el.addEventListener("input",()=>store.set("t."+id,el.value))}
+
+draw();table();colList();model();coins();
+}
+</script>
+</body>
+</html>
